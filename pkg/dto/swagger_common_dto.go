@@ -19,9 +19,10 @@ import "template/domain/model"
 // those dtos only for swagger api doc, maybe repeated in other files
 // common dto
 type ResponseMessage struct {
-	Code    int    `json:"code"`              // 0: success; others: failed
-	Message string `json:"message,omitempty"` // omit in success response
-	Data    any    `json:"data,omitempty"`    // omit in failed response
+	Code      int    `json:"code"`                // 0: success; others: HTTP status
+	Message   string `json:"message,omitempty"`   // safe message; omit in success response
+	Data      any    `json:"data,omitempty"`      // omit in failed response
+	ErrorCode string `json:"errorCode,omitempty"` // safeerror Code, e.g. NOT_FOUND; omit in success response
 }
 
 // those dtos only for swagger api doc, maybe repeated in other files

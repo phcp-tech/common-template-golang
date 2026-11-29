@@ -15,6 +15,8 @@
 package service
 
 import (
+	"context"
+
 	"template/infra/dao"
 	"template/pkg/dto"
 
@@ -32,6 +34,6 @@ func NewUserService(dao dao.IUserDao) *UserService {
 }
 
 // Get user list in Service layer
-func (s *UserService) GetList(listPara *dto.UserListPara) (libDto.DataListResp, error) {
-	return s.dao.GetList(listPara)
+func (s *UserService) GetList(ctx context.Context, listPara *dto.UserListPara) (libDto.DataListResp, error) {
+	return s.dao.GetList(ctx, listPara)
 }
