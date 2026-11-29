@@ -34,6 +34,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/dto.UserListResp"
                         }
                     },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ResponseMessage"
+                        }
+                    },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
@@ -49,14 +55,18 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "code": {
-                    "description": "0: success; others: failed",
+                    "description": "0: success; others: HTTP status",
                     "type": "integer"
                 },
                 "data": {
                     "description": "omit in failed response"
                 },
+                "errorCode": {
+                    "description": "safeerror Code, e.g. NOT_FOUND; omit in success response",
+                    "type": "string"
+                },
                 "message": {
-                    "description": "omit in success response",
+                    "description": "safe message; omit in success response",
                     "type": "string"
                 }
             }

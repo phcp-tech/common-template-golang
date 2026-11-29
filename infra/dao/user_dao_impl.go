@@ -37,7 +37,7 @@ func NewUserDao(db *sqlx.DB) IUserDao {
 }
 
 // Get User list in data access layer
-func (d *UserDao) GetList(listPara *dto.UserListPara) (libDto.DataListResp, error) {
+func (d *UserDao) GetList(ctx context.Context, listPara *dto.UserListPara) (libDto.DataListResp, error) {
 	var liststr string = `SELECT id, username, nickname, email, kind, status FROM users WHERE 1 = 1 `
 	var totalstr string = `SELECT COUNT(*) FROM users WHERE 1 = 1 `
 	var sqlstr string
@@ -45,7 +45,6 @@ func (d *UserDao) GetList(listPara *dto.UserListPara) (libDto.DataListResp, erro
 
 	pagestr := dbsqlx.SortSql(&listPara.PageParameter) + dbsqlx.PageSql(&listPara.PageParameter)
 
-	ctx := context.Background()
 	var users []model.User
 	var list libDto.DataListResp
 	list.List = users

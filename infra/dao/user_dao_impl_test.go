@@ -15,6 +15,7 @@
 package dao
 
 import (
+	"context"
 	"testing"
 
 	"template/domain/model"
@@ -68,7 +69,7 @@ func TestUserDao_GetList(t *testing.T) {
 	seedUser(t, db, model.User{Id: 1, Username: "gordon", Nickname: "Gordon", Email: "gordon@example.com", Kind: "Admin", Status: "Active"})
 	seedUser(t, db, model.User{Id: 2, Username: "alice", Nickname: "Alice", Email: "alice@example.com", Kind: "Member", Status: "Active"})
 
-	resp, err := d.GetList(&dto.UserListPara{})
+	resp, err := d.GetList(context.Background(), &dto.UserListPara{})
 	if err != nil {
 		t.Fatalf("GetList: %v", err)
 	}
@@ -88,7 +89,7 @@ func TestUserDao_GetList_NoRows(t *testing.T) {
 	db := newTestDB(t)
 	d := NewUserDao(db)
 
-	resp, err := d.GetList(&dto.UserListPara{})
+	resp, err := d.GetList(context.Background(), &dto.UserListPara{})
 	if err != nil {
 		t.Fatalf("GetList: %v", err)
 	}
@@ -111,7 +112,7 @@ func TestUserDao_GetList_Pagination(t *testing.T) {
 
 	para := &dto.UserListPara{}
 	para.Limit = 2
-	resp, err := d.GetList(para)
+	resp, err := d.GetList(context.Background(), para)
 	if err != nil {
 		t.Fatalf("GetList: %v", err)
 	}
@@ -126,7 +127,7 @@ func TestUserDao_GetList_Pagination(t *testing.T) {
 	para = &dto.UserListPara{}
 	para.Sort = "username"
 	para.Direction = "DESC"
-	resp, err = d.GetList(para)
+	resp, err = d.GetList(context.Background(), para)
 	if err != nil {
 		t.Fatalf("GetList: %v", err)
 	}

@@ -23,7 +23,7 @@ import (
 
 	"github.com/phcp-tech/common-library-golang/dbsqlx"
 	libDto "github.com/phcp-tech/common-library-golang/dto"
-	"github.com/phcp-tech/common-library-golang/errors"
+	libGin "github.com/phcp-tech/common-library-golang/gin"
 	"github.com/phcp-tech/common-library-golang/health"
 	"github.com/phcp-tech/common-library-golang/version"
 
@@ -45,22 +45,22 @@ func MountUser(router *gin.Engine) *gin.Engine {
 	// Don not need JWT authorization.
 	router.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, libDto.ResponseMessage{
-			Code: errors.API_CODE_SUCCESS,
+			Code: libDto.CodeSuccess,
 			Data: "OK"})
 	})
 	router.GET("/usrapi/v1/version", func(c *gin.Context) {
 		c.JSON(http.StatusOK, libDto.ResponseMessage{
-			Code: errors.API_CODE_SUCCESS,
+			Code: libDto.CodeSuccess,
 			Data: version.Get()})
 	})
 	router.GET("/usrapi/v1/healthz", func(c *gin.Context) {
 		c.JSON(http.StatusOK, libDto.ResponseMessage{
-			Code: errors.API_CODE_SUCCESS,
+			Code: libDto.CodeSuccess,
 			Data: health.Check(c.Request.Context(), dbsqlx.HealthChecker())})
 	})
 	router.GET("/usrapi/v1/metrics", func(c *gin.Context) {
 		c.JSON(http.StatusOK, libDto.ResponseMessage{
-			Code: errors.API_CODE_SUCCESS,
+			Code: libDto.CodeSuccess,
 			Data: metrics.GetMetrics()})
 	})
 
@@ -75,6 +75,7 @@ func MountUser(router *gin.Engine) *gin.Engine {
 // @Accept json
 // @Produce json
 // @Success 200 {object} dto.UserListResp
+// @Failure 400 {object} dto.ResponseMessage
 // @Failure 500 {object} dto.ResponseMessage
 // @Router /users/list [get]
 func getUserList(c *gin.Context) {
@@ -85,12 +86,17 @@ func getUserList(c *gin.Context) {
 	listPara.Sort = c.Query("sort")
 	listPara.Direction = c.Query("direction")
 
+	// validate list parameters
+	if !libGin.Validate(c, &listPara) {
+		return
+	}
+
 	// get user list from service
-	if user, err := Svcs.UserService.GetList(&listPara); err == nil {
+	if user, err := Svcs.UserService.GetList(c.Request.Context(), &listPara); err == nil {
 		c.JSON(http.StatusOK, libDto.ResponseMessage{
-			Code: errors.API_CODE_SUCCESS,
+			Code: libDto.CodeSuccess,
 			Data: user})
 	} else {
-		c.JSON(http.StatusInternalServerError, libDto.ResponseMessage{Code: http.StatusInternalServerError, Message: err.Error()})
+		libGin.Respond(c, err)
 	}
 }

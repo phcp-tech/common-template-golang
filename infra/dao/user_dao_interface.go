@@ -15,11 +15,13 @@
 package dao
 
 import (
+	"context"
+
 	"template/pkg/dto"
 
 	libDto "github.com/phcp-tech/common-library-golang/dto"
 )
 
 type IUserDao interface {
-	GetList(listPara *dto.UserListPara) (libDto.DataListResp, error)
+	GetList(ctx context.Context, listPara *dto.UserListPara) (libDto.DataListResp, error)
 }
